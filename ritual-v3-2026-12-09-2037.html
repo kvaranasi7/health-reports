@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ritual V3 Fabric Health</title>
+  <style>
+    :root {
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #111827;
+      --panel: #f9fafb;
+      --accent: #5b5bf0;
+      --danger-bg: #fff7ed;
+      --danger-line: #fb923c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: #fff;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 60px; }
+    .eyebrow {
+      display: inline-block; font-size: 12px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #fff; background: var(--accent);
+      border-radius: 4px; padding: 4px 8px; margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 10px; font-size: 36px; line-height: 1.1; }
+    .subtitle { color: var(--muted); font-size: 15px; margin: 0 0 26px; }
+    h2 { margin: 34px 0 10px; font-size: 24px; border-bottom: 2px solid var(--line); padding-bottom: 6px; }
+    h3 { margin: 22px 0 8px; font-size: 18px; }
+    .callout { border-left: 6px solid var(--danger-line); background: var(--danger-bg); padding: 14px 16px; border-radius: 6px; margin: 22px 0; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 10px; }
+    .metric { border: 1px solid #e5e7eb; background: var(--panel); border-radius: 8px; padding: 10px 12px; }
+    .metric .v { font-size: 24px; font-weight: 700; line-height: 1.15; }
+    .metric .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .metric.healthy { background: #f0fdf4; border-color: #bbf7d0; }
+    .metric.healthy .v { color: #15803d; }
+    .metric.watch { background: #fff7ed; border-color: #fed7aa; }
+    .metric.watch .v { color: #b45309; }
+    .metric.act { background: #fef2f2; border-color: #fecaca; }
+    .metric.act .v { color: #b91c1c; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border: 1px solid #d1d5db; padding: 8px 10px; vertical-align: top; }
+    th { background: #111827; color: #fff; text-align: left; }
+    td:first-child { font-weight: 700; background: #f3f4f6; }
+    td.n { text-align: right; font-variant-numeric: tabular-nums; }
+    td.healthy { background: #f0fdf4; color: #15803d; font-weight: 700; }
+    td.watch { background: #fff7ed; color: #b45309; font-weight: 700; }
+    td.act { background: #fef2f2; color: #b91c1c; font-weight: 700; }
+    .legend { font-size: 13px; margin: 0 0 8px; }
+    .swatch { display: inline-block; margin: 0 6px 4px 0; padding: 2px 8px; border-radius: 4px; font-weight: 700; background: #f3f4f6; color: var(--ink); }
+    .swatch.healthy { background: #f0fdf4; color: #15803d; }
+    .swatch.watch { background: #fff7ed; color: #b45309; }
+    .swatch.act { background: #fef2f2; color: #b91c1c; }
+    .stack { display: flex; height: 14px; width: 160px; border-radius: 3px; overflow: hidden; background: #f3f4f6; }
+    .stack span { display: block; height: 100%; }
+    .ibar { display: inline-block; width: 64px; height: 8px; background: #e5e7eb; border-radius: 4px; margin-left: 6px; vertical-align: middle; overflow: hidden; }
+    .ibar i { display: block; height: 100%; }
+    a { color: var(--accent); }
+    .footer { margin-top: 28px; font-size: 12px; color: var(--muted); border-top: 1px solid #e5e7eb; padding-top: 12px; }
+    @media (max-width: 760px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      h1 { font-size: 30px; }
+    }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="eyebrow">dx fabric</div>
+    <h1>Ritual V3 Fabric Health</h1>
+    <p class="subtitle">Published scorecards and catalog records evaluated 9 Dec 2026, 8:37 PM ET. Draft checks are excluded. Source: DX catalog, scorecard definitions, and per-entity check results for the Ritual V3 account.</p>
+    <p class="legend"><span class="swatch healthy">Healthy</span><span class="swatch watch">Watch</span><span class="swatch act">Act</span> Highlighted cells use these colors. Row labels stay gray.</p>
+
+    <section class="callout">
+      <strong>Two ladders never leave the ground, and two priority-0 initiatives are inside 16 days.</strong>
+      <p>Documentation keeps all 80 services below Bronze because the Mac and Windows README checks fail every service and return no message. Entity ownership reports all 460 entities as Incomplete, including 81 that pass the owner check, while the Slack check fails all 460 and returns no message. OpenTelemetry is 5.0% complete (8 of 160) with 16 days left. Critical CVE remediation is 88.7% complete (141 of 159) with 16 days left, and 18 entities are still below the first rung.</p>
+    </section>
+
+    <h2>1. Executive summary</h2>
+    <p>Ritual V3 has a fully enumerated catalog and a large published scorecard set. Every scorecard evaluates every 2 hours, and this run read a result for every entity. The pipeline is fresh. The operating picture is a high-coverage catalog whose strict pass rate is still under half, with a handful of checks that fail every entity they touch and hold entire ladders on the bottom rung.</p>
+    <div class="metrics">
+      <div class="metric"><div class="v">692</div><div class="k">Catalog entities</div></div>
+      <div class="metric act"><div class="v">44.6%</div><div class="k">Checks passing</div></div>
+      <div class="metric healthy"><div class="v">98.0%</div><div class="k">On a scorecard</div></div>
+      <div class="metric act"><div class="v">66.6%</div><div class="k">No team owner</div></div>
+    </div>
+    <p>12,257 published check results across 678 scored entities: 5,463 pass, 400 warn, and 6,394 fail. Strict pass rate is 44.6%. Soft pass is 47.8%, because every warning arrived with passed = true. Results were executed between 4 minutes and 2.0 hours before collection (median 0.9 hours), in line with the 2-hour evaluation frequency. Exemptions in force: 0. No entity passes every published check on every scorecard it sits on. Services fully green: 0 of 80.</p>
+    <div class="stack" style="width:240px" role="img" aria-label="5,463 pass, 400 warn, 6,394 fail"><span style="width:44.57%;background:#86efac"></span><span style="width:3.26%;background:#fdba74"></span><span style="width:52.17%;background:#fca5a5"></span></div>
+    <p>The five largest failing checks account for 1,328 of 6,394 failures (20.8%): Slack Team is defined (460), Owner is defined (379), Agent review coverage (163), Revert rate of human PRs reviewed by agents (163), and AI session directory coverage (163). Nine checks have zero passes. The 14 unscored entities are 13 product areas and 1 feature. Pipelines and Agents are empty types.</p>
+
+    <h2>2. Health KPIs and coverage</h2>
+    <p>The catalog is integration-fed. 518 of 692 entities were created via API, 79 were auto-created from Bitbucket, 36 from the UI, 3 from DX deployments, and 2 from GitHub. 54 have no source recorded. Scorecards cover services, repositories, teams, API endpoints, and resources. Product areas are the clean metadata set and sit on no scorecard. Nothing on any entity type is marked required. A domain is set on 1 of 692 entities. Team owners exist on 231 entities (33.4%). User owners exist on 0. Group owners exist on 0. Counting a team owner, 231 entities are owned and 461 are not (66.6%). 65 teams own at least one entity, and the largest owns 7. The gap is the 461 entities with no owner.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Population</th>
+          <th>Entities</th>
+          <th>Check pass rate</th>
+          <th>Team owner</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Services</td><td class="n">80</td><td class="watch">55.7% (4,349 / 7,814)</td><td class="n healthy">75 of 80</td></tr>
+        <tr><td>Repositories</td><td class="n">163</td><td class="act">16.6% (462 / 2,781)</td><td class="n watch">82 of 163</td></tr>
+        <tr><td>Teams</td><td class="n">55</td><td class="watch">71.6% (646 / 902)</td><td class="n healthy">55 of 55</td></tr>
+        <tr><td>API endpoints</td><td class="n">373</td><td class="act">0.0% (0 / 746)</td><td class="n act">0 of 373</td></tr>
+        <tr><td>Resources</td><td class="n">7</td><td class="act">42.9% (6 / 14)</td><td class="n healthy">6 of 7</td></tr>
+      </tbody>
+    </table>
+    <p>678 of 692 entities sit on at least one scorecard (98.0%). All 80 services, all 163 repositories, all 55 teams, all 373 API endpoints, and all 7 resources are scored. Services sit on 9 to 13 scorecards each. Repositories sit on 2 or 3. API endpoints sit on Entity ownership only, which is why their pass rate is 0%. Relation definitions exist (7), including service-provides-api. Relation instance reads return unknown method on this credential. The user directory is not authorized and is not listed here.</p>
+
+    <h3>Entity detail</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Entity type</th>
+          <th>Records</th>
+          <th>Team owner</th>
+          <th>Description blank</th>
+          <th>On a scorecard</th>
+          <th>Stale signal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>API endpoint</td><td class="n">373</td><td class="n act">0</td><td class="n healthy">0</td><td class="n healthy">373</td><td class="watch">355 updated 90–180 days ago</td></tr>
+        <tr><td>Repository</td><td class="n">163</td><td class="n watch">82</td><td class="n act">163</td><td class="n healthy">163</td><td class="watch">81 updated 180–365 days ago</td></tr>
+        <tr><td>Service</td><td class="n">80</td><td class="n healthy">75</td><td class="n healthy">4</td><td class="n healthy">80</td><td class="healthy">76 updated in the last 30 days</td></tr>
+        <tr><td>Team</td><td class="n">55</td><td class="n healthy">55</td><td class="n act">55</td><td class="n healthy">55</td><td class="act">51 updated more than a year ago</td></tr>
+        <tr><td>Product area</td><td class="n">13</td><td class="n healthy">13</td><td class="n healthy">0</td><td class="n watch">0</td><td class="healthy">All updated in the last 30 days</td></tr>
+        <tr><td>Resource</td><td class="n">7</td><td class="n healthy">6</td><td class="n watch">1</td><td class="n healthy">7</td><td class="watch">5 updated 90–180 days ago</td></tr>
+        <tr><td>Feature</td><td class="n">1</td><td class="n act">0</td><td class="n act">1</td><td class="n watch">0</td><td class="watch">Updated 30–90 days ago</td></tr>
+        <tr><td>Pipelines</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="watch">Type is empty</td></tr>
+        <tr><td>Agents</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="watch">Type is empty</td></tr>
+      </tbody>
+    </table>
+    <p>Every entity was read, including scorecard results. There is no sample. Service tier, technical owner, language, lifecycle, and data classification are filled on 75 of 80 services, the same 75 that have a team. Slack channel is filled on 7. The Mac README, Windows README, and local-development README properties are filled on 1 service each, while the Mac and Windows checks fail all 80.</p>
+
+    <h3>Ownership and metadata</h3>
+    <table>
+      <thead>
+        <tr><th>Finding</th><th>Where</th><th>Scale</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>No team owner</td><td>Catalog entities</td><td>461 of 692 (66.6%). User owners are 0. Group owners are 0</td><td class="act">Act</td></tr>
+        <tr><td>API endpoints are unowned</td><td>API endpoint</td><td>0 of 373 have a team. Both ownership checks fail all 373</td><td class="act">Act</td></tr>
+        <tr><td>Repositories are half owned</td><td>Repository</td><td>82 of 163 have a team. All 79 Bitbucket-created repositories are in the unowned set. Descriptions are blank on 163 of 163</td><td class="watch">Watch</td></tr>
+        <tr><td>Five services have no team</td><td>Service</td><td>75 of 80 have a team. The same 5 fail owning-team, tier, and technical-owner checks. No service has a user owner</td><td class="act">Act</td></tr>
+        <tr><td>Ownership is spread thin</td><td>Team owners</td><td>65 teams own something. The largest owns 7 entities</td><td class="watch">Watch</td></tr>
+        <tr><td>Org chart is larger than the catalog</td><td>Org teams vs team entities</td><td>77 org teams, 5 with zero contributors, all 77 reference ids empty. 55 catalog teams, descriptions blank on all 55, 51 updated more than a year ago</td><td class="watch">Watch</td></tr>
+        <tr><td>Product areas are the clean set</td><td>Product area</td><td>13 of 13 owned and described, with every tracked property filled. None is on a scorecard</td><td class="watch">Watch</td></tr>
+        <tr><td>Domain is almost unset</td><td>Catalog entities</td><td>1 of 692, on a service</td><td class="watch">Watch</td></tr>
+        <tr><td>No property is required</td><td>All 9 entity types</td><td>Service creation can land with no team, no tier, and no technical owner. 5 services are in that state</td><td class="act">Act</td></tr>
+        <tr><td>Team records are stale</td><td>Team</td><td>51 of 55 updated more than a year ago. Descriptions blank on 55 of 55</td><td class="act">Act</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Scorecarding effectiveness</h2>
+    <p>All 18 scorecards are published. Fourteen are level ladders and four are points. Each evaluates every 2 hours. The same 2 admins are on every scorecard. Editors are 0 on all 18. Seven scorecards have a blank description. There are no SQL errors. Two draft checks are excluded from the rates below: Slack channel set on Catalog Health, and All env vars are documented on Documentation. Exemptions are enabled on all 18 scorecards. None are in force. Output is enabled on 88 of 138 published checks.</p>
+    <section class="callout">
+      <strong>Strict pass hides the ladders that are actually moving.</strong>
+      <p>AI Center of Excellence has a 82.0% check pass rate and 28 services on Impact without harm, while only 20 of 80 pass every check. AI Readiness has 17 services on Gold and 11 that pass every check, because several Gold checks warn more often than they fail. Security Maturity, Documentation, Reliability, Quality, and Entity ownership show 0 entities passing every check, and that zero is the real gate: a single check fails the whole population and the level never advances.</p>
+    </section>
+    <table>
+      <thead>
+        <tr>
+          <th>Scorecard</th>
+          <th>In scope</th>
+          <th>Check pass rate</th>
+          <th>All checks pass</th>
+          <th>What the result is saying</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>AI Center of Excellence Standard</td><td class="n">80 services</td><td class="healthy">82.0%</td><td class="watch">20 of 80</td><td>28 Impact without harm, 20 AI-adopted, 4 AI-ready, 23 Governed, 5 not yet governed. Governed checks pass 75 of 80.</td></tr>
+        <tr><td>Operational Readiness</td><td class="n">70 of 80 services</td><td class="watch">73.2%</td><td class="watch">7 of 70</td><td>12 Gold, 9 Silver, 44 Bronze, 5 not ready. Owner, runbook, and tier pass all 70. The SQL filter leaves out 10 services.</td></tr>
+        <tr><td>AI Cost Management V2</td><td class="n">55 teams</td><td class="watch">79.4%</td><td class="watch">26 of 55</td><td>Points. Total AI cost passes 55 of 55. Heavy-user share passes 26. None of the 3 checks has a description.</td></tr>
+        <tr><td>[AI code insights daemon installs] v2</td><td class="n">52 of 55 teams</td><td class="watch">75.2%</td><td class="act">0 of 52</td><td>16 at Adoption 90%+, 28 at Adoption 50%+, 8 Incomplete. Experience score fails 52 of 52, so the top rung is empty.</td></tr>
+        <tr><td>Code Vulnerabilities</td><td class="n">159</td><td class="watch">74.5%</td><td class="watch">66 of 159</td><td>66 Secure, 26 Vulnerable, 49 Exposed, 18 Critical. The filter names repositories. Results include 84 repositories and 75 services. 79 Bitbucket repositories are outside it.</td></tr>
+        <tr><td>Jira Hygiene</td><td class="n">80 services</td><td class="watch">68.5%</td><td class="watch">27 of 80</td><td>Points. Six epic-field checks each fail the same 46 services, which is 276 of 353 fails. Assigned project passes 77 of 80.</td></tr>
+        <tr><td>AI Readiness</td><td class="n">80 services</td><td class="watch">61.2%</td><td class="watch">11 of 80</td><td>17 Gold, 14 Silver, 15 Bronze, 34 not ready. Skill files are 18 pass, 57 warn, 5 fail. Agent instruction files pass 45, warn 1, fail 34.</td></tr>
+        <tr><td>DORA Performance by Service</td><td class="n">80 services</td><td class="watch">57.0%</td><td class="act">0 of 80</td><td>63 Low, 3 Medium, 14 with no data. High and Elite have no services. Recovery time passes all 80 through High. Open-to-deploy Medium passes 8.</td></tr>
+        <tr><td>Catalog Health</td><td class="n">20 of 80 services</td><td class="watch">54.2%</td><td class="act">0 of 20</td><td>15 Well configured, 2 Well maintained, 3 Incomplete. Reliable has no one. One draft check is excluded.</td></tr>
+        <tr><td>Time in Meetings (Google Calendar)</td><td class="n">55 teams</td><td class="watch">51.5%</td><td class="watch">9 of 55</td><td>9 Gold, 23 Silver, 12 Bronze, 11 above 40 hours a week. All 3 checks have no description.</td></tr>
+        <tr><td>Package Versions</td><td class="n">2 of 80 services</td><td class="watch">50.0%</td><td class="act">0 of 2</td><td>Points. Each check is 1 pass and 1 fail. The SQL filter leaves out 78 services.</td></tr>
+        <tr><td>Security Maturity</td><td class="n">80 services</td><td class="act">20.5%</td><td class="act">0 of 80</td><td>Points. SonarCloud and the six-month audit fail 80 of 80 and return no message. SECURITY.md passes 16. SAST passes 20. Open incidents pass 46.</td></tr>
+        <tr><td>Quality</td><td class="n">80 services</td><td class="act">17.1%</td><td class="act">0 of 80</td><td>All 80 Incomplete. Bronze has no checks. Coverage reporting passes 13, CI lint passes 18, coverage above 60% passes 10.</td></tr>
+        <tr><td>Documentation</td><td class="n">80 services</td><td class="act">11.2%</td><td class="act">0 of 80</td><td>All 80 Incomplete. Mac and Windows README checks fail 80 of 80 with no message. README file exists passes 21.</td></tr>
+        <tr><td>[AI code insights repository fabric]</td><td class="n">163 repos</td><td class="act">10.7%</td><td class="act">0 of 163</td><td>29 at Adoption, 134 with no signal. Session directory coverage fails 163 of 163, so Productivity Signals stays closed.</td></tr>
+        <tr><td>Reliability</td><td class="n">80 services</td><td class="act">10.4%</td><td class="act">0 of 80</td><td>All 80 Incomplete. OpenTelemetry passes 5. New Relic removal passes 3. Health checks pass 21. No service passes both Bronze checks.</td></tr>
+        <tr><td>Entity ownership</td><td class="n">460</td><td class="act">8.8%</td><td class="act">0 of 460</td><td>All 460 Incomplete. Owner check passes 81 (75 services and 6 resources). Slack fails 460 of 460 with no message. Gold has no check.</td></tr>
+        <tr><td>Agent PR Quality &amp; Outcomes</td><td class="n">163 repos</td><td class="act">3.1%</td><td class="act">0 of 163</td><td>All 163 at No signal yet. Agent review coverage fails 163 of 163. Agent PR share passes 1.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Level attained</h3>
+    <p>The bar shows how entities split across rungs. It is drawn when more than one rung holds a readable share. A ladder sitting in one rung, a points scorecard, and a population too small to read have no bar. Points scorecards are omitted here.</p>
+    <table>
+      <thead>
+        <tr><th>Ladder</th><th>Where entities sit</th><th>Mix</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>AI Center of Excellence (80)</td>
+          <td><span class="swatch act">5 Not yet governed</span> <span class="swatch watch">23 Governed</span> <span class="swatch watch">4 AI-ready</span> <span class="swatch watch">20 AI-adopted</span> <span class="swatch healthy">28 Impact without harm</span></td>
+          <td><div class="stack" style="width:160px" role="img" aria-label="5 Not yet governed, 23 Governed, 4 AI-ready, 20 AI-adopted, 28 Impact without harm"><span style="width:6.25%;background:#fca5a5"></span><span style="width:28.75%;background:#fdba74"></span><span style="width:5.00%;background:#a5b4fc"></span><span style="width:25.00%;background:#818cf8"></span><span style="width:35.00%;background:#86efac"></span></div></td>
+        </tr>
+        <tr>
+          <td>Operational Readiness (70)</td>
+          <td><span class="swatch act">5 Not ready</span> <span class="swatch watch">44 Bronze</span> <span class="swatch watch">9 Silver</span> <span class="swatch healthy">12 Gold</span></td>
+          <td><div class="stack" style="width:160px" role="img" aria-label="5 Not ready, 44 Bronze, 9 Silver, 12 Gold"><span style="width:7.14%;background:#fca5a5"></span><span style="width:62.86%;background:#fdba74"></span><span style="width:12.86%;background:#a5b4fc"></span><span style="width:17.14%;background:#86efac"></span></div></td>
+        </tr>
+        <tr>
+          <td>Daemon installs (52)</td>
+          <td><span class="swatch act">8 Incomplete</span> <span class="swatch watch">28 Adoption 50%+</span> <span class="swatch watch">16 Adoption 90%+</span> <span class="swatch act">0 AI Insights Metrics</span></td>
+          <td><div class="stack" style="width:160px" role="img" aria-label="8 Incomplete, 28 Adoption 50%+, 16 Adoption 90%+"><span style="width:15.38%;background:#fca5a5"></span><span style="width:53.85%;background:#fdba74"></span><span style="width:30.77%;background:#a5b4fc"></span></div></td>
+        </tr>
+        <tr>
+          <td>Code Vulnerabilities (159)</td>
+          <td><span class="swatch act">18 Critical</span> <span class="swatch watch">49 Exposed</span> <span class="swatch watch">26 Vulnerable</span> <span class="swatch healthy">66 Secure</span></td>
+          <td><div class="stack" style="width:160px" role="img" aria-label="18 Critical, 49 Exposed, 26 Vulnerable, 66 Secure"><span style="width:11.32%;background:#fca5a5"></span><span style="width:30.82%;background:#fdba74"></span><span style="width:16.35%;background:#a5b4fc"></span><span style="width:41.51%;background:#86efac"></span></div></td>
+        </tr>
+        <tr>
+          <td>AI Readiness (80)</td>
+          <td><span class="swatch act">34 Not AI Ready</span> <span class="swatch watch">15 Bronze</span> <span class="swatch watch">14 Silver</span> <span class="swatch healthy">17 Gold</span></td>
+          <td><div class="stack" style="width:160px" role="img" aria-label="34 Not AI Ready, 15 Bronze, 14 Silver, 17 Gold"><span style="width:42.50%;background:#fca5a5"></span><span style="width:18.75%;background:#fdba74"></span><span style="width:17.50%;background:#a5b4fc"></span><span style="width:21.25%;background:#86efac"></span></div></td>
+        </tr>
+        <tr>
+          <td>DORA (80)</td>
+          <td><span class="swatch act">14 No DORA data</span> <span class="swatch watch">63 Low</span> <span class="swatch watch">3 Medium</span> <span class="swatch act">0 High</span> <span class="swatch act">0 Elite</span></td>
+          <td><div class="stack" style="width:160px" role="img" aria-label="14 No DORA data, 63 Low, 3 Medium"><span style="width:17.50%;background:#fca5a5"></span><span style="width:78.75%;background:#fdba74"></span><span style="width:3.75%;background:#a5b4fc"></span></div></td>
+        </tr>
+        <tr>
+          <td>Catalog Health (20)</td>
+          <td><span class="swatch act">3 Incomplete</span> <span class="swatch watch">15 Well configured</span> <span class="swatch watch">2 Well maintained</span> <span class="swatch act">0 Reliable</span></td>
+          <td><div class="stack" style="width:160px" role="img" aria-label="3 Incomplete, 15 Well configured, 2 Well maintained"><span style="width:15.00%;background:#fca5a5"></span><span style="width:75.00%;background:#fdba74"></span><span style="width:10.00%;background:#a5b4fc"></span></div></td>
+        </tr>
+        <tr>
+          <td>Time in Meetings (55)</td>
+          <td><span class="swatch act">11 Too many meetings</span> <span class="swatch watch">12 Bronze</span> <span class="swatch watch">23 Silver</span> <span class="swatch healthy">9 Gold</span></td>
+          <td><div class="stack" style="width:160px" role="img" aria-label="11 Too many meetings, 12 Bronze, 23 Silver, 9 Gold"><span style="width:20.00%;background:#fca5a5"></span><span style="width:21.82%;background:#fdba74"></span><span style="width:41.82%;background:#a5b4fc"></span><span style="width:16.36%;background:#86efac"></span></div></td>
+        </tr>
+        <tr>
+          <td>Repository fabric (163)</td>
+          <td><span class="swatch act">134 No signal</span> <span class="swatch watch">29 Adoption</span> <span class="swatch act">0 Productivity Signals</span> <span class="swatch act">0 Risk and Hotspots</span></td>
+          <td><div class="stack" style="width:160px" role="img" aria-label="134 No signal, 29 Adoption"><span style="width:82.21%;background:#fca5a5"></span><span style="width:17.79%;background:#fdba74"></span></div></td>
+        </tr>
+        <tr>
+          <td>Agent PR Quality &amp; Outcomes (163)</td>
+          <td><span class="swatch act">163 No signal yet</span> <span class="swatch act">0 Foundation</span> <span class="swatch act">0 Execution</span> <span class="swatch act">0 Quality</span> <span class="swatch act">0 Excellence</span></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>Quality (80)</td>
+          <td><span class="swatch act">80 Incomplete</span> <span class="swatch watch">0 Bronze, no checks</span> <span class="swatch act">0 Silver</span> <span class="swatch act">0 Gold</span></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>Documentation (80)</td>
+          <td><span class="swatch act">80 Incomplete</span> <span class="swatch act">0 Bronze</span> <span class="swatch act">0 Silver</span> <span class="swatch watch">0 Gold, draft only</span></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>Reliability (80)</td>
+          <td><span class="swatch act">80 Incomplete</span> <span class="swatch act">0 Bronze</span> <span class="swatch act">0 Silver</span> <span class="swatch act">0 Gold</span></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>Entity ownership (460)</td>
+          <td><span class="swatch act">460 Incomplete</span> <span class="swatch act">0 Bronze</span> <span class="swatch act">0 Silver</span> <span class="swatch watch">0 Gold, no checks</span></td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>On Code Vulnerabilities the 66 Secure entities are 43 repositories and 23 services. The 18 below the first rung are 6 repositories and 12 services. On DORA, mean time to recover passes every threshold through High (80 of 80) and Elite passes 75 of 80. The level stays Low because open-to-deploy and merge-to-deploy fail the Medium checks for most services. On Entity ownership, 81 entities pass the only Bronze check and the scorecard still returns no current level.</p>
+
+    <h3>Check quality</h3>
+    <table>
+      <thead>
+        <tr><th>Issue</th><th>Where</th><th>Scale</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>No description</td><td>24 of 138 published checks</td><td>All 13 undescribed Jira checks, all 3 meeting checks, all 3 AI cost checks, both README command checks, plus Has Repository, Using node v26, and the request-success SLO</td><td class="watch">Watch</td></tr>
+        <tr><td>No effort estimate</td><td>136 of 138 published checks</td><td>OpenTelemetry instrumented is 2.5 days. New Relic client removed is 1.0 day. Every other published check is blank</td><td class="watch">Watch</td></tr>
+        <tr><td>No remediation link</td><td>135 of 138 published checks</td><td>Links exist on Owner is defined, Reporting unit test coverage, and OpenTelemetry instrumented</td><td class="act">Act</td></tr>
+        <tr><td>Failures return no message</td><td>2,395 of 6,394 fails</td><td>Slack 460 of 460. Owner 379 of 379 fails. Mac and Windows README 80 of 80. SonarCloud 80 of 80. Security audit 80 of 80. OpenTelemetry 75 of 75 fails</td><td class="act">Act</td></tr>
+        <tr><td>Checks with zero passes</td><td>9 published checks</td><td>Slack 460. Session directory, agent review coverage, and human-PR revert 163 each. Mac README, Windows README, SonarCloud, and security audit 80 each. Experience score 52</td><td class="act">Act</td></tr>
+        <tr><td>Empty rungs</td><td>Entity ownership, Quality, Documentation</td><td>Entity ownership Gold has no check. Quality Bronze has no check. Documentation Gold’s only check is still a draft</td><td class="watch">Watch</td></tr>
+        <tr><td>Same gap, six checks</td><td>Jira Hygiene epic fields</td><td>Start date, due date, launch date, launch status, capex, and launch proof each pass 34 and fail 46</td><td class="watch">Watch</td></tr>
+        <tr><td>Duplicate check names</td><td>Catalog Health, Quality, Reliability</td><td>Unit test coverage above 60% appears twice. Health checks and Incident MTTR appear on both Catalog Health and Reliability. Pass counts differ</td><td class="watch">Watch</td></tr>
+        <tr><td>Filter is narrower or wider than the type</td><td>Code Vulnerabilities, Catalog Health, Package Versions, Operational Readiness, daemon installs</td><td>Vulnerabilities name repositories and also score 75 services, while 79 Bitbucket repositories are out. Catalog Health scores 20 of 80 services. Package Versions scores 2. Operational Readiness scores 70. Daemon installs scores 52 of 55 teams</td><td class="watch">Watch</td></tr>
+        <tr><td>Bronze check passes, level stays empty</td><td>Entity ownership</td><td>Owner is defined passes 81 of 460. Current level is empty on all 460, including those 81</td><td class="act">Act</td></tr>
+        <tr><td>Property and check disagree</td><td>Services, README commands</td><td>Mac and Windows properties are filled on 1 service. Both checks fail 80 of 80</td><td class="watch">Watch</td></tr>
+        <tr><td>SQL errors</td><td>Scorecard definitions</td><td>0 errors across 18 scorecards</td><td class="healthy">Healthy</td></tr>
+        <tr><td>Exemptions are unused</td><td>All 18 scorecards</td><td>Exemptions are enabled. 0 are in force</td><td class="watch">Watch</td></tr>
+        <tr><td>No editors</td><td>18 of 18 scorecards</td><td>Each scorecard has 2 admins and 0 editors. Seven scorecards have a blank description</td><td class="watch">Watch</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Top risks and bottlenecks</h2>
+    <table>
+      <thead>
+        <tr><th>Risk</th><th>Scale</th><th>Why it is stuck</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>OpenTelemetry migration is nearly open</td><td class="act">8 of 160 checks</td><td>Priority 0, due 26 Dec 2026, 16 days left, 5.0% complete. OpenTelemetry instrumented passes 5 of 80. New Relic client removed passes 3 of 80. Both failure sets return no message. The whole Reliability ladder stays Incomplete.</td></tr>
+        <tr><td>Critical CVEs still below the first rung</td><td class="watch">18 of 159</td><td>Priority 0, due 26 Dec 2026, 16 days left, 88.7% complete. Critical alerts pass 141 of 159. The 18 misses are 6 repositories and 12 services. Low alerts already pass 159 of 159.</td></tr>
+        <tr><td>Documentation cannot reach Bronze</td><td class="act">80 of 80 services</td><td>README file exists passes 21. The Mac and Windows command checks fail everyone with an empty message, so the 21 cannot leave Incomplete. Gold’s only check is a draft.</td></tr>
+        <tr><td>Entity ownership shows no Bronze cohort</td><td class="act">460 of 460</td><td>The owner check passes 81 and the level is still Incomplete. Slack fails 460 of 460 with no message, so Silver is closed. The initiative All services need owner teams is 17.6% (81 of 460), due 31 Dec 2026, 21 days left. It has an owner.</td></tr>
+        <tr><td>Agent PR ladder has no signal</td><td class="act">163 of 163 repos</td><td>Agent review coverage fails every repository. The ladder’s empty label is No signal yet, and every repository is on it. Merge rate of agent PRs passes 12, which cannot count until Foundation passes.</td></tr>
+        <tr><td>Repository fabric stops at Adoption</td><td class="act">163 of 163 repos</td><td>29 repositories reach Adoption. Session directory coverage fails all 163, so Productivity Signals and Risk and Hotspots have no one. 134 repositories have no signal at all.</td></tr>
+        <tr><td>Security maturity is strict-red</td><td class="act">0 of 80 services</td><td>SonarCloud and the six-month audit fail everyone with no message. The initiative Improve Security Profile is 15.0% (36 of 240), due 30 Apr 2027, 141 days left. It has an owner.</td></tr>
+        <tr><td>API endpoints fail both ownership checks</td><td class="act">373 of 373</td><td>They are the bulk of the unowned catalog. They sit only on Entity ownership. Descriptions are present. 355 were last updated 90–180 days ago. Relation reads that would attach them to a service are unavailable.</td></tr>
+        <tr><td>DORA has no High or Elite service</td><td class="watch">0 of 80</td><td>63 services are Low and 3 are Medium. 14 have no DORA data. Recovery time is the healthy metric. Lead time is the ceiling.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Initiatives</h3>
+    <p>Six initiatives are published. Each has an owner. None is past due. Remaining dev-days are recorded on OpenTelemetry only (264.5). The other five show 0. Two or more initiatives can be compared, so each row carries its percent.</p>
+    <table>
+      <thead>
+        <tr><th>Initiative</th><th>Due</th><th>Complete</th><th>Checks</th><th>State</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Migration to OpenTelemetry</td><td class="watch">26 Dec 2026</td><td class="act">5.0%<span class="ibar"><i style="width:5.0%;background:#b91c1c"></i></span></td><td class="act">8 / 160</td><td class="act">16 days left</td></tr>
+        <tr><td>Remediate all Critical CVEs within 24 hours</td><td class="watch">26 Dec 2026</td><td class="watch">88.7%<span class="ibar"><i style="width:88.7%;background:#b45309"></i></span></td><td class="watch">141 / 159</td><td class="watch">16 days left</td></tr>
+        <tr><td>Implement Agent Instruction Files</td><td class="watch">19 Dec 2026</td><td class="watch">57.5%<span class="ibar"><i style="width:57.5%;background:#b45309"></i></span></td><td class="watch">46 / 80</td><td class="watch">9 days left</td></tr>
+        <tr><td>All services need owner teams</td><td class="watch">31 Dec 2026</td><td class="act">17.6%<span class="ibar"><i style="width:17.6%;background:#b91c1c"></i></span></td><td class="act">81 / 460</td><td class="act">21 days left</td></tr>
+        <tr><td>AI Center of Excellence: Wave 1 – AI-ready</td><td class="healthy">17 Feb 2027</td><td class="healthy">80.8%<span class="ibar"><i style="width:80.8%;background:#15803d"></i></span></td><td class="healthy">194 / 240</td><td class="healthy">69 days left</td></tr>
+        <tr><td>Improve Security Profile</td><td class="healthy">30 Apr 2027</td><td class="act">15.0%<span class="ibar"><i style="width:15.0%;background:#b91c1c"></i></span></td><td class="act">36 / 240</td><td class="act">141 days left</td></tr>
+      </tbody>
+    </table>
+    <p>The AI-ready initiative matches the three AI-ready checks: README passes 74, assistant instructions pass 58, and automated tests pass 62, which is 194 of 240. Agent instruction files pass 45 and warn 1, which is the 46 of 80 on that initiative. Critical alerts are the 141 of 159. OpenTelemetry plus New Relic removal are the 8 of 160. The owner-team initiative is the 81 owner-check passes, not the Slack check.</p>
+
+    <h2>5. Prioritized roadmap</h2>
+    <h3>Quick wins</h3>
+    <table>
+      <thead><tr><th>Action</th><th>Done when</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Give silent universal fails a message, or unpublish them</td><td>Slack, Mac README, Windows README, SonarCloud, the security audit, agent review coverage, and session directory coverage either explain the miss or leave the ladder.</td><td class="act">Act</td></tr>
+        <tr><td>Show Bronze when the owner check passes</td><td>The 81 entities that pass Owner is defined are no longer reported as Incomplete.</td><td class="act">Act</td></tr>
+        <tr><td>Unblock Documentation Bronze</td><td>The Mac and Windows checks no longer fail all 80, so the 21 services with a README can leave Incomplete.</td><td class="act">Act</td></tr>
+        <tr><td>Resource OpenTelemetry before 26 Dec</td><td>The priority-0 initiative is above 5.0%, or the due date moves with the 5 of 80 instrumented services called out.</td><td class="act">Act</td></tr>
+        <tr><td>Own the five unowned services</td><td>Each of the 5 has a team, or it is removed from the service scorecards on purpose.</td><td class="act">Act</td></tr>
+        <tr><td>Collapse the six Jira epic checks</td><td>One epic-metadata check replaces the six copies that each fail the same 46 services.</td><td class="watch">Watch</td></tr>
+      </tbody>
+    </table>
+    <h3>Medium term</h3>
+    <table>
+      <thead><tr><th>Action</th><th>Why</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Close the last 18 critical CVEs</td><td>The priority-0 initiative is 88.7% with 16 days left, and those 18 entities are still below the first rung.</td><td class="watch">Watch</td></tr>
+        <tr><td>Finish agent instruction files</td><td>34 services still fail the check, the initiative is 57.5%, and the due date is 9 days out.</td><td class="watch">Watch</td></tr>
+        <tr><td>Report level attained on points scorecards</td><td>Security Maturity is 0 of 80 strict while unresolved-incident hygiene already passes 46 of 80.</td><td class="act">Act</td></tr>
+        <tr><td>Align the vulnerability population</td><td>75 services are inside a repository filter, and all 79 Bitbucket repositories are outside it.</td><td class="watch">Watch</td></tr>
+        <tr><td>Fill repository and team descriptions</td><td>Descriptions are blank on 163 repositories and 55 teams, and 51 teams were updated more than a year ago.</td><td class="act">Act</td></tr>
+        <tr><td>Add editors, effort, and a link</td><td>0 scorecards have an editor, 136 of 138 checks have no effort, and 135 have no remediation link.</td><td class="watch">Watch</td></tr>
+        <tr><td>Widen or retire the narrow scorecards</td><td>Catalog Health covers 20 of 80 services and Package Versions covers 2, so their rates describe a slice.</td><td class="watch">Watch</td></tr>
+        <tr><td>Decide whether product areas are in the program</td><td>All 13 are owned, described, and fully filled, and none is on a scorecard.</td><td class="watch">Watch</td></tr>
+      </tbody>
+    </table>
+    <h3>Strategic</h3>
+    <table>
+      <thead><tr><th>Action</th><th>Why</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Treat first-rung signal checks as adoption views</td><td>Agent review coverage and session directory coverage fail every repository, so both ladders open at zero.</td><td class="act">Act</td></tr>
+        <tr><td>Require a team, a tier, and a technical owner on service create</td><td>The 5 unowned services are the 5 missing those fields, and no service property is required today.</td><td class="act">Act</td></tr>
+        <tr><td>Apply team ownership to API endpoints</td><td>231 entities have a team and 0 have a user. All 373 API endpoints have neither, and they are 80.9% of the unowned catalog.</td><td class="act">Act</td></tr>
+        <tr><td>Manage the moving ladders by level mix</td><td>Strict pass hides 28 services at Impact without harm and 17 at Gold on AI Readiness.</td><td class="watch">Watch</td></tr>
+        <tr><td>Split repository and service vulnerability results</td><td>43 of 84 repositories are Secure, and 23 of 75 services are Secure. One rollup blends two shapes.</td><td class="watch">Watch</td></tr>
+        <tr><td>Read relation instances, then roll APIs up</td><td>Seven relation definitions exist, including service-provides-api. Instance reads return unknown method, so the 13 product areas cannot explain the 373 endpoints.</td><td class="watch">Watch</td></tr>
+        <tr><td>Remove empty types and empty rungs</td><td>Pipelines and Agents have no entities. Entity ownership Gold, Quality Bronze, and Documentation Gold have no published check.</td><td class="watch">Watch</td></tr>
+      </tbody>
+    </table>
+
+    <h2>6. Operating cadence</h2>
+    <p>Evaluations already run every two hours, and this run found no stale check result. The oldest published result was 2.0 hours old and the newest was about 4 minutes old. The cadence below is for people. Exemptions are enabled everywhere and unused, so a temporary exception is still a conversation rather than a scorecard record. None of the six initiatives is past due. Two priority-0 initiatives are inside 16 days.</p>
+    <table>
+      <thead><tr><th>Cadence</th><th>Look at</th><th>Act on</th></tr></thead>
+      <tbody>
+        <tr><td>Twice a week, 20 minutes</td><td>Services and repositories touched since the last review that have no team</td><td>Own or exclude them. The current queue is 5 services and 81 repositories.</td></tr>
+        <tr><td>This week, priority 0</td><td>OpenTelemetry (8 of 160) and critical CVEs (18 entities still below the first rung)</td><td>Both are due 26 Dec 2026, 16 days out. Keep the migration pair separate from the rest of Reliability, which is entirely below Bronze.</td></tr>
+        <tr><td>This week, AI readiness</td><td>Agent instruction files, 34 services failing</td><td>The initiative is due 19 Dec 2026 at 57.5%. The warn on one service already counts toward the 46 passes.</td></tr>
+        <tr><td>Weekly check quality</td><td>Checks failing more than 95% with an empty message</td><td>Fix the query, add the message, or unpublish. Start with Slack (460), the two README command checks (80), SonarCloud (80), and the security audit (80).</td></tr>
+        <tr><td>Monthly level review</td><td>Level mix for AI Center of Excellence, AI Readiness, Operational Readiness, DORA, code vulnerabilities, and meetings</td><td>Report movement between the level names from this run. DORA High and Elite are still empty. Daemon installs still has no team on AI Insights Metrics.</td></tr>
+        <tr><td>Monthly initiatives</td><td>All six initiatives, including whether dev-days are filled in</td><td>None is past due. The two priority-0 items should move before 26 Dec. Security maturity is 15.0% with 141 days left. Wave 1 AI-ready is 80.8% with 69 days left.</td></tr>
+        <tr><td>Quarterly portfolio</td><td>Scorecards under 30 entities, duplicate check names, empty levels, empty types, and the Bitbucket gap</td><td>Catalog Health has 20 services. Package Versions has 2. Pipelines and Agents are empty. Quality Bronze and Entity ownership Gold have no published check.</td></tr>
+      </tbody>
+    </table>
+
+    <p class="footer">dx fabric. Ritual V3. 692 entities, 9 entity types (2 empty), 77 org teams, 18 published scorecards, 140 checks (138 published), 6 initiatives, 12,257 published check results. Generated 9 Dec 2026, 8:37 PM ET. Draft checks excluded. Every entity was read. Relation instances were not available. The user directory was not authorized and was not listed.</p>
+  </main>
+</body>
+</html>

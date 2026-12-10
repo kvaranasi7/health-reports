@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>dx fabric — Catalog health</title>
+  <title>Ritual V3 Fabric Health</title>
   <style>
     :root {
       --ink: #1f2937;
@@ -22,146 +22,76 @@
       background: #fff;
       line-height: 1.55;
     }
-    .wrap {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 40px 20px 60px;
-    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 60px; }
     .eyebrow {
-      display: inline-block;
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #fff;
-      background: var(--accent);
-      border-radius: 4px;
-      padding: 4px 8px;
-      margin-bottom: 14px;
+      display: inline-block; font-size: 12px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #fff; background: var(--accent);
+      border-radius: 4px; padding: 4px 8px; margin-bottom: 14px;
     }
-    h1 {
-      margin: 0 0 10px;
-      font-size: 36px;
-      line-height: 1.1;
-    }
-    .subtitle {
-      color: var(--muted);
-      font-size: 15px;
-      margin: 0 0 26px;
-    }
-    h2 {
-      margin: 34px 0 10px;
-      font-size: 24px;
-      border-bottom: 2px solid var(--line);
-      padding-bottom: 6px;
-    }
-    .callout {
-      border-left: 6px solid var(--danger-line);
-      background: var(--danger-bg);
-      padding: 14px 16px;
-      border-radius: 6px;
-      margin: 22px 0;
-    }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin: 16px 0 10px;
-    }
-    .metric {
-      border: 1px solid #e5e7eb;
-      background: var(--panel);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-    .metric .v {
-      font-size: 24px;
-      font-weight: 700;
-      line-height: 1.15;
-    }
-    .metric .k {
-      color: var(--muted);
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
+    h1 { margin: 0 0 10px; font-size: 36px; line-height: 1.1; }
+    .subtitle { color: var(--muted); font-size: 15px; margin: 0 0 26px; }
+    h2 { margin: 34px 0 10px; font-size: 24px; border-bottom: 2px solid var(--line); padding-bottom: 6px; }
+    h3 { margin: 22px 0 8px; font-size: 18px; }
+    .callout { border-left: 6px solid var(--danger-line); background: var(--danger-bg); padding: 14px 16px; border-radius: 6px; margin: 22px 0; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 10px; }
+    .metric { border: 1px solid #e5e7eb; background: var(--panel); border-radius: 8px; padding: 10px 12px; }
+    .metric .v { font-size: 24px; font-weight: 700; line-height: 1.15; }
+    .metric .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
     .metric.healthy { background: #f0fdf4; border-color: #bbf7d0; }
     .metric.healthy .v { color: #15803d; }
     .metric.watch { background: #fff7ed; border-color: #fed7aa; }
     .metric.watch .v { color: #b45309; }
     .metric.act { background: #fef2f2; border-color: #fecaca; }
     .metric.act .v { color: #b91c1c; }
-    ul { padding-left: 20px; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 14px;
-    }
-    th, td {
-      border: 1px solid #d1d5db;
-      padding: 8px 10px;
-      vertical-align: top;
-    }
-    th {
-      background: #111827;
-      color: #fff;
-      text-align: left;
-    }
-    td:first-child {
-      font-weight: 700;
-      background: #f3f4f6;
-    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border: 1px solid #d1d5db; padding: 8px 10px; vertical-align: top; }
+    th { background: #111827; color: #fff; text-align: left; }
+    td:first-child { font-weight: 700; background: #f3f4f6; }
+    td.n { text-align: right; font-variant-numeric: tabular-nums; }
     td.healthy { background: #f0fdf4; color: #15803d; font-weight: 700; }
     td.watch { background: #fff7ed; color: #b45309; font-weight: 700; }
     td.act { background: #fef2f2; color: #b91c1c; font-weight: 700; }
     .legend { font-size: 13px; margin: 0 0 8px; }
-    .swatch {
-      display: inline-block;
-      margin: 0 8px 0 0;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-weight: 700;
-    }
+    .swatch { display: inline-block; margin: 0 6px 4px 0; padding: 2px 8px; border-radius: 4px; font-weight: 700; background: #f3f4f6; color: var(--ink); }
     .swatch.healthy { background: #f0fdf4; color: #15803d; }
     .swatch.watch { background: #fff7ed; color: #b45309; }
     .swatch.act { background: #fef2f2; color: #b91c1c; }
-    .footer {
-      margin-top: 28px;
-      font-size: 12px;
-      color: var(--muted);
-      border-top: 1px solid #e5e7eb;
-      padding-top: 12px;
-    }
+    .stack { display: flex; height: 14px; width: 160px; border-radius: 3px; overflow: hidden; background: #f3f4f6; }
+    .stack span { display: block; height: 100%; }
+    .ibar { display: inline-block; width: 64px; height: 8px; background: #e5e7eb; border-radius: 4px; margin-left: 6px; vertical-align: middle; overflow: hidden; }
+    .ibar i { display: block; height: 100%; }
+    a { color: var(--accent); }
+    .footer { margin-top: 28px; font-size: 12px; color: var(--muted); border-top: 1px solid #e5e7eb; padding-top: 12px; }
     @media (max-width: 760px) {
       .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       h1 { font-size: 30px; }
     }
-  </style>
+</style>
 </head>
 <body>
   <main class="wrap">
     <div class="eyebrow">dx fabric</div>
-    <h1>Catalog health</h1>
-    <p class="subtitle">Latest report is the DX account, evaluated 20 Nov 2026, 3:54 PM ET. Draft checks are excluded. Earlier reports from the Ritual V3 account stay linked below.</p>
-    <p>Latest report: <a href="dx-2026-11-20-1554.html">DX catalog health, 20 Nov 2026, 3:54 PM ET</a>.</p>
+    <h1>Ritual V3 Fabric Health</h1>
+    <p class="subtitle">Latest report is the Ritual V3 account, evaluated 9 Dec 2026, 8:37 PM ET. Draft checks are excluded. Earlier reports stay linked below.</p>
+    <p>Latest report: <a href="ritual-v3-2026-12-09-2037.html">Ritual V3 Fabric Health</a>.</p>
     <p class="legend"><span class="swatch healthy">Healthy</span><span class="swatch watch">Watch</span><span class="swatch act">Act</span></p>
-    <p>Earlier reports: <a href="ritual-v3-2026-11-20-1320.html">Ritual V3, 1:20 PM ET</a> · <a href="ritual-v3-2026-11-20-1258.html">12:58 PM ET</a> · <a href="ritual-v3-2026-11-20.html">20 Nov 2026</a>.</p>
+    <p>Earlier reports: <a href="dx-2026-11-20-1554.html">DX Fabric Health, 20 Nov 2026, 3:54 PM ET</a> · <a href="ritual-v3-2026-11-20-1320.html">Ritual V3, 1:20 PM ET</a> · <a href="ritual-v3-2026-11-20-1258.html">12:58 PM ET</a> · <a href="ritual-v3-2026-11-20.html">20 Nov 2026</a>.</p>
 
     <section class="callout">
-      <strong>Service ladders stop early, and every account points scorecard is strict-red.</strong>
-      <p>For the DX account, strict pass rate is 40.1% and 820 of 14,692 entities are on a scorecard. Production Readiness has 6 services on Bronze and none higher. My Custom Scorecard6 has no service on Bronze. Improve program health is due in 10 days at 89.1%. The full breakdown is in the 3:54 PM ET report.</p>
+      <strong>Two ladders never leave the ground, and two priority-0 initiatives are inside 16 days.</strong>
+      <p>Strict pass rate is 44.6%. 461 of 692 entities have no team owner. Documentation and Reliability are entirely below Bronze. OpenTelemetry is 5.0% with 16 days left. Critical CVE remediation is 88.7% with 16 days left. The full breakdown is in the latest report.</p>
     </section>
 
     <h2>Headline metrics</h2>
     <div class="metrics">
-      <div class="metric"><div class="v">14,692</div><div class="k">Catalog entities</div></div>
-      <div class="metric act"><div class="v">40.1%</div><div class="k">Checks passing</div></div>
-      <div class="metric act"><div class="v">5.6%</div><div class="k">Entities on a scorecard</div></div>
-      <div class="metric act"><div class="v">0</div><div class="k">Services fully green</div></div>
+      <div class="metric"><div class="v">692</div><div class="k">Catalog entities</div></div>
+      <div class="metric act"><div class="v">44.6%</div><div class="k">Checks passing</div></div>
+      <div class="metric healthy"><div class="v">98.0%</div><div class="k">On a scorecard</div></div>
+      <div class="metric act"><div class="v">66.6%</div><div class="k">No team owner</div></div>
     </div>
-    <p>18,592 published check results: 7,450 pass, 11 warn, 11,131 fail. Draft checks are excluded. Exemptions in force: 0.</p>
+    <p>12,257 published check results: 5,463 pass, 400 warn, 6,394 fail. Draft checks are excluded. Exemptions in force: 0.</p>
 
-    <p class="footer">dx fabric. DX. Latest full report: 20 Nov 2026, 3:54 PM ET.</p>
+    <p class="footer">dx fabric. Ritual V3. Latest full report: 9 Dec 2026, 8:37 PM ET.</p>
   </main>
 </body>
 </html>
